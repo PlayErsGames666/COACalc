@@ -8,7 +8,8 @@
 
   // ---------- Состояние ----------
   const MAX_XP = Calc.xpForLevel(DATA.maxLevel);
-  const skillDefaults = () => ({ cur: 0, target: Calc.xpForLevel(10), mode: '', items: {}, options: {}, rates: {} });
+  // ownCur и ownTarget — то, что ввели вручную (0 = не вводили): выбор предмета это не затирает
+  const skillDefaults = () => ({ cur: 0, target: Calc.nextGoal(0), ownCur: 0, ownTarget: 0, mode: '', items: {}, options: {}, rates: {} });
 
   function load() {
     let s = {};
@@ -18,7 +19,8 @@
     for (const { id } of DATA.skills) {
       const p = isObject(s.skills) && isObject(s.skills[id]) ? s.skills[id] : {}, d = skillDefaults();
       skills[id] = {
-        cur: number(p.cur, d.cur, MAX_XP), target: number(p.target, d.target, MAX_XP), mode: p.mode || '',
+        cur: number(p.cur, d.cur, MAX_XP), target: number(p.target, d.target, MAX_XP),
+        ownCur: number(p.ownCur, 0, MAX_XP), ownTarget: number(p.ownTarget, 0, MAX_XP), mode: p.mode || '',
         items: isObject(p.items) ? p.items : {}, options: isObject(p.options) ? p.options : {},
         rates: isObject(p.rates) ? p.rates : {}, // своя добыча в час по предметам
       };
@@ -69,12 +71,14 @@
   // Поле с фокусом не трогаем, чтобы не сбивать ввод
   const show = (input, text) => { if (document.activeElement !== input) input.value = text; };
 
-  function bindNumber(id, min, max, set, integer = true) {
+  // clear — что делать, когда поле очистили; без него пустое поле ничего не меняет
+  function bindNumber(id, min, max, set, { integer = true, clear } = {}) {
     const input = $(id);
     input.addEventListener('input', () => {
       const n = T.parse(input.value, integer);
-      if (n === null) return;
-      set(Calc.clamp(n, min, max));
+      if (n !== null) set(Calc.clamp(n, min, max));
+      else if (clear && !input.value.trim()) clear();
+      else return;
       update();
     });
     input.addEventListener('focus', () => input.select());
@@ -287,16 +291,36 @@
   // ---------- Запуск ----------
   $('tool').addEventListener('change', e => { state.tool = Number(e.target.value); update(); });
   $('task').addEventListener('change', e => { state.task = e.target.value; update(); });
-  $('item').addEventListener('change', e => { saved().items[mode().id] = e.target.value; update(); });
+  $('item').addEventListener('change', e => { saved().items[mode().id] = e.target.value; fitToItem(); update(); });
 
-  bindNumber('cur-level', 1, DATA.maxLevel, n => { saved().cur = Calc.xpForLevel(n); });
-  bindNumber('cur-xp', 0, MAX_XP, n => { saved().cur = n; });
-  bindNumber('target-level', 1, DATA.maxLevel, n => { saved().target = Calc.xpForLevel(n); });
-  bindNumber('target-xp', 0, MAX_XP, n => { saved().target = n; });
-  bindNumber('rate', 0, 1e6, n => { saved().rates[shownItem.key] = n; });
-  $('rate').addEventListener('input', e => { if (!e.target.value.trim()) { delete saved().rates[shownItem.key]; update(); } });
-  bindNumber('custom-bonus', 0, 1000, n => { state.customBonus = n; }, false);
-  bindNumber('custom-xp', 0, 1e9, n => { state.customXp = n; }, false);
+  // Минимальный уровень выбранного предмета. Уровень монстра — не требование, поэтому в бою ничего не меняем.
+  function fitToItem() {
+    const { level } = currentItem(Calc.modeGroups(DATA, mode())), s = saved();
+    if (!skill().combat && level) Object.assign(s, Calc.fitLevels(s.ownCur, s.ownTarget, level));
+  }
+  function setCurrent(xp) {
+    const s = saved();
+    s.cur = s.ownCur = xp;
+    if (s.target <= xp) s.target = Calc.nextGoal(xp);
+  }
+  function setTarget(xp) { saved().target = saved().ownTarget = xp; }
+  // Очищенное поле снимает ручной ввод: снова действует уровень предмета или следующий десяток
+  function clearCurrent() {
+    setCurrent(0);
+    fitToItem();
+  }
+  function clearTarget() {
+    saved().ownTarget = 0;
+    saved().target = Calc.nextGoal(saved().cur);
+  }
+
+  bindNumber('cur-level', 1, DATA.maxLevel, n => setCurrent(Calc.xpForLevel(n)), { clear: clearCurrent });
+  bindNumber('cur-xp', 0, MAX_XP, setCurrent, { clear: clearCurrent });
+  bindNumber('target-level', 1, DATA.maxLevel, n => setTarget(Calc.xpForLevel(n)), { clear: clearTarget });
+  bindNumber('target-xp', 0, MAX_XP, setTarget, { clear: clearTarget });
+  bindNumber('rate', 0, 1e6, n => { saved().rates[shownItem.key] = n; }, { clear: () => { delete saved().rates[shownItem.key]; } });
+  bindNumber('custom-bonus', 0, 1000, n => { state.customBonus = n; }, { integer: false });
+  bindNumber('custom-xp', 0, 1e9, n => { state.customXp = n; }, { integer: false });
   bindNumber('pet-level', 1, DATA.petMaxLevel, n => { state.petXp = Calc.xpForLevel(n); });
   bindNumber('pet-xp', 0, Calc.xpForLevel(DATA.petMaxLevel), n => { state.petXp = n; });
 

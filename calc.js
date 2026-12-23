@@ -15,6 +15,18 @@ const Calc = (() => {
     return level;
   }
 
+  // Цель по умолчанию — следующий десяток уровней: 60 → 70, 75 → 80
+  const nextGoal = xp => xpForLevel(Math.floor(levelForXp(xp) / 10) * 10 + 10);
+
+  /*
+   * Уровень и цель после выбора предмета. own — XP, введённый вручную (0 = не вводили).
+   * Введённое сохраняется, если его хватает; иначе берётся минимальный уровень предмета и следующий десяток.
+   */
+  function fitLevels(ownCur, ownTarget, itemLevel) {
+    const cur = Math.max(ownCur, xpForLevel(itemLevel));
+    return { cur, target: ownTarget > cur ? ownTarget : nextGoal(cur) };
+  }
+
   // Бонусы перемножаются: [50, 5] → 1,5 × 1,05 = 1,575
   const multiplier = pcts => pcts.reduce((m, pct) => m * (1 + pct / 100), 1);
 
@@ -78,7 +90,7 @@ const Calc = (() => {
     return parts.filter(([n]) => n);
   }
 
-  return { MAX_LEVEL, XP, clamp, xpForLevel, levelForXp, multiplier, actions, modeGroups, bonusApplies, materialsFor, gatherRate, petResult, duration };
+  return { MAX_LEVEL, XP, clamp, xpForLevel, levelForXp, nextGoal, fitLevels, multiplier, actions, modeGroups, bonusApplies, materialsFor, gatherRate, petResult, duration };
 })();
 
 if (typeof module !== 'undefined') module.exports = Calc;

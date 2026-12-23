@@ -89,3 +89,18 @@ test('длительность', () => {
     [[5, 'second']], [[1, 'minute']], [[1, 'hour']], [[1, 'hour'], [30, 'minute']], [[2, 'day']], [[2, 'day'], [2, 'hour']],
   ]);
 });
+
+test('выбор предмета: минимальный уровень и следующий десяток', () => {
+  const levels = (own, goal, item) => { const r = Calc.fitLevels(own, goal, item); return [Calc.levelForXp(r.cur), Calc.levelForXp(r.target)]; };
+  assert.deepEqual(levels(0, 0, 1), [1, 10]);
+  assert.deepEqual(levels(0, 0, 60), [60, 70]);
+  assert.deepEqual(levels(0, 0, 75), [75, 80]);
+  assert.deepEqual(levels(0, 0, 100), [100, 110]);
+  assert.deepEqual(levels(lvl(45), 0, 60), [60, 70]); // введённого не хватает
+  assert.deepEqual(levels(lvl(85), 0, 60), [85, 90]); // введённого хватает
+  assert.deepEqual(levels(0, lvl(99), 60), [60, 99]); // своя цель остаётся
+  assert.deepEqual(levels(0, lvl(50), 60), [60, 70]); // своя цель уже позади
+  assert.equal(Calc.fitLevels(lvl(60) + 123, 0, 60).cur, lvl(60) + 123); // точный XP не теряется
+  assert.equal(Calc.nextGoal(lvl(119)), lvl(120));
+  assert.equal(Calc.nextGoal(lvl(120)), lvl(120));
+});

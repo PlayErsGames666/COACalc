@@ -5,7 +5,7 @@
  * Если добавили файл или изменили несколько файлов так, что старые с новыми не работают,
  * впишите файл в ASSETS и увеличьте номер в CACHE: новая версия поставится целиком.
  */
-const CACHE = 'coacalc-v2';
+const CACHE = 'coacalc-v3';
 const ASSETS = [
   './', 'index.html', 'style.css', 'data.js', 'lang.js', 'i18n.js', 'calc.js', 'app.js', 'manifest.json',
   'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png',
