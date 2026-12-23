@@ -1,0 +1,78 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const Calc = require('../calc.js');
+const DATA = require('../data.js');
+
+const lvl = Calc.xpForLevel;
+const maple = DATA.lists.woodcutting.find(i => i.name === 'Maple Logs');
+
+test('XP на уровне 99 и 120', () => {
+  assert.equal(lvl(99), 246809111);
+  assert.equal(lvl(120), 4536153492);
+});
+
+test('XP на остальных уровнях из таблицы plan.md', () => {
+  const table = { 1: 0, 10: 768, 20: 4008, 30: 16982, 40: 68892, 50: 276536, 60: 1107128, 70: 4429503, 80: 17719014, 90: 70877064, 100: 283509271, 110: 1134038112 };
+  for (const [level, xp] of Object.entries(table)) assert.equal(lvl(+level), xp, `уровень ${level}`);
+});
+
+test('уровень по XP: границы и потолок', () => {
+  for (let L = 2; L <= 120; L++) {
+    assert.equal(Calc.levelForXp(lvl(L)), L);
+    assert.equal(Calc.levelForXp(lvl(L) - 1), L - 1);
+  }
+  assert.equal(Calc.levelForXp(0), 1);
+  assert.equal(Calc.levelForXp(1e12), 120);
+  assert.equal(Calc.levelForXp(1e12, 110), 110);
+});
+
+test('Woodcutting 60→70 на Maple без бонусов = 2769', () => {
+  assert.equal(Calc.actions(lvl(60), lvl(70), maple.xp), 2769);
+});
+
+test('Maple с бонусами: полный элитный сет 2473, вместе с World Boost 1649', () => {
+  assert.equal(Calc.actions(lvl(60), lvl(70), maple.xp, [12]), 2473);
+  assert.equal(Calc.actions(lvl(60), lvl(70), maple.xp, [12, 50]), 1649);
+});
+
+test('бонусы перемножаются, а не складываются', () => {
+  assert.ok(Math.abs(Calc.multiplier([50, 5]) - 1.575) < 1e-12);
+  assert.equal(Calc.multiplier([]), 1);
+});
+
+test('округление: погрешность дробей не добавляет действие, реальный остаток добавляет', () => {
+  assert.equal(Calc.actions(0, 1050, 10, [5]), 100);
+  assert.equal(Calc.actions(0, 1051, 10, [5]), 101);
+  for (const n of [7, 1234567, 400000001]) assert.equal(Calc.actions(0, n * 63, 40, [50, 5]), n);
+  assert.equal(Calc.actions(0, 63 * 1e6 + 1, 40, [50, 5]), 1e6 + 1);
+});
+
+test('цель достигнута → 0, опыта нет → бесконечность', () => {
+  assert.equal(Calc.actions(500, 500, 10), 0);
+  assert.equal(Calc.actions(900, 500, 0), 0);
+  assert.equal(Calc.actions(0, 500, 0), Infinity);
+});
+
+test('награда за задание прибавляется после бонусов', () => {
+  // 100 × 1,5 + 50 = 200 за убийство
+  assert.equal(Calc.actions(0, 2000, 100, [50], 50), 10);
+});
+
+test('материалы и время сбора', () => {
+  assert.deepEqual(Calc.materialsFor({ 'Iron Ore': 2, Coal: 1 }, 10), [{ name: 'Iron Ore', count: 20 }, { name: 'Coal', count: 10 }]);
+  assert.equal(Calc.gatherSeconds(10, 1, 9, 1), 100);
+  assert.equal(Calc.gatherSeconds(10, 1, 9, 5), 20);
+  assert.equal(Calc.gatherSeconds(10, 1, 9, 50), 10); // быстрее инструмента нельзя
+});
+
+test('питомец получает 1/5 и не выше 110 уровня', () => {
+  assert.deepEqual(Calc.petResult(0, lvl(10) * 5, DATA.petShare, DATA.petMaxLevel), { gained: 768, level: 10 });
+  assert.equal(Calc.petResult(0, 1e12, DATA.petShare, DATA.petMaxLevel).level, 110);
+});
+
+test('склонения и длительность', () => {
+  const forms = DATA.units.log;
+  assert.deepEqual([1, 2, 5, 11, 12, 21, 22, 111, 2769].map(n => Calc.plural(n, forms)),
+    ['бревно', 'бревна', 'брёвен', 'брёвен', 'брёвен', 'бревно', 'бревна', 'брёвен', 'брёвен']);
+  assert.deepEqual([5, 60, 3600, 5400, 172800, 180000].map(Calc.duration), ['5 с', '1 мин', '1 ч', '1 ч 30 мин', '2 д', '2 д 2 ч']);
+});
