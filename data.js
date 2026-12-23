@@ -13,26 +13,29 @@
  *   xp        — опыт за одно действие без бонусов
  *   materials — расход на одно действие; {} = ничего не нужно, нет поля = рецепт неизвестен
  *   respawn   — секунд до восстановления жилы или дерева, null = неизвестно
+ *   perHour   — сколько штук в час добыл игрок в замере, нет поля = замеров нет
  *   seconds   — секунд на варку
- *   note      — пояснение, которое видно в приложении
+ *   note      — ключ пояснения из раздела notes в lang.js
+ *
+ * Названия предметов английские, как в игре. Все переводимые тексты лежат в lang.js, здесь только их ключи.
  */
 const LISTS = {
   // ===== Mining =====
-  // Уровень и XP — сервер, респаун — plan.md
+  // Уровень и XP — сервер, респаун — plan.md, perHour — замеры игрока, см. GATHER_TEST
   mining: [
-    { name: 'Tin', level: 1, xp: 10, respawn: 3 },
-    { name: 'Copper', level: 1, xp: 10, respawn: 3 },
-    { name: 'Iron', level: 10, xp: 50, respawn: 5 },
+    { name: 'Tin', level: 1, xp: 10, respawn: 3, perHour: 2220 },
+    { name: 'Copper', level: 1, xp: 10, respawn: 3, perHour: 2220 },
+    { name: 'Iron', level: 10, xp: 50, respawn: 5, perHour: 1729 },
     { name: 'Salt', level: 15, xp: 80, respawn: 8 },
-    { name: 'Coal', level: 20, xp: 115, respawn: 10 },
-    { name: 'Silver', level: 25, xp: 135, respawn: 20 },
-    { name: 'Crimsteel', level: 30, xp: 350, respawn: 15 },
-    { name: 'Gold', level: 40, xp: 400, respawn: 20 },
+    { name: 'Coal', level: 20, xp: 115, respawn: 10, perHour: 1398 },
+    { name: 'Silver', level: 25, xp: 135, respawn: 20, perHour: 1097 },
+    { name: 'Crimsteel', level: 30, xp: 350, respawn: 15, perHour: 1428 },
+    { name: 'Gold', level: 40, xp: 400, respawn: 20, perHour: 1234 },
     { name: 'Pink Salt', level: 45, xp: 500, respawn: 30 },
-    { name: 'Mythan', level: 50, xp: 650, respawn: 35 },
+    { name: 'Mythan', level: 50, xp: 650, respawn: 35, perHour: 853 },
     { name: 'Sandstone', level: 55, xp: 1100, respawn: 60 },
-    { name: 'Cobalt', level: 60, xp: 1200, respawn: 50 },
-    { name: 'Varaxium', level: 70, xp: 1800, respawn: 80 },
+    { name: 'Cobalt', level: 60, xp: 1200, respawn: 50, perHour: 659 },
+    { name: 'Varaxium', level: 70, xp: 1800, respawn: 80, perHour: 548 },
     { name: 'Black Salt', level: 75, xp: 2500, respawn: 180 },
     { name: 'Magic', level: 80, xp: 3200, respawn: 50 },
     { name: 'Naturite', level: 85, xp: 7500, respawn: 300 },
@@ -138,7 +141,7 @@ const LISTS = {
     { name: 'Steel', level: 20, xpSmelt: 14, xpForge: 20, materials: { 'Iron Ore': 2, Coal: 1 } },
     { name: 'Crimsteel', level: 30, xpSmelt: 25, xpForge: 130, materials: { 'Crimsteel Ore': 2, Coal: 2 } },
     { name: 'Silver', level: 35, xpSmelt: 50, xpForge: 0, materials: { 'Silver Ore': 4 } }, // только в plan.md; куётся только в особые предметы
-    { name: 'Gold', level: 40, xpSmelt: 60, xpForge: 20000, materials: { 'Gold Ore': 320 }, note: 'Опыт за 20 самородков (по 60 XP) сюда не входит: их можно посчитать отдельно в режиме «Плавка».' }, // РАСХОЖДЕНИЕ в записи: в plan.md 20 Gold nuggets, на сервере 320 Gold Ore (20 × 16, количество руды одно и то же)
+    { name: 'Gold', level: 40, xpSmelt: 60, xpForge: 20000, materials: { 'Gold Ore': 320 }, note: 'goldBar' }, // РАСХОЖДЕНИЕ в записи: в plan.md 20 Gold nuggets, на сервере 320 Gold Ore (20 × 16, количество руды одно и то же)
     { name: 'Mythan', level: 50, xpSmelt: 100, xpForge: 5000, materials: { 'Mythan Ore': 10, Coal: 5 } },
     { name: 'Cobalt', level: 60, xpSmelt: 200, xpForge: 15000, materials: { 'Cobalt Ore': 8, Coal: 5 } },
     { name: 'Varaxite', level: 70, xpSmelt: 350, xpForge: 20000, materials: { Varaxium: 6, 'Cobalt Ore': 3 } },
@@ -147,7 +150,7 @@ const LISTS = {
   ],
   // Только в plan.md
   nuggets: [
-    { name: 'Gold Nugget', level: 40, xp: 60, materials: { 'Gold Ore': 16 }, note: 'На слиток Gold нужно 20 самородков. Сервер считает слиток сразу из 320 руды и опыт за самородки не прибавляет.' },
+    { name: 'Gold Nugget', level: 40, xp: 60, materials: { 'Gold Ore': 16 }, note: 'nuggets' },
   ],
   // Только в plan.md. XP за готовый предмет; уровни и рецепты там указаны не для всех.
   forgedItems: [
@@ -161,9 +164,9 @@ const LISTS = {
     { name: 'Emerald Necklace', level: null, xp: 4080 },
     { name: 'Magnetite Necklace', level: null, xp: 4080 },
     { name: 'Battle Necklace', level: null, xp: 45000 },
-    { name: 'Golemite, предмет', level: 65, xp: 40000 },
+    { name: 'Golemite item', level: 65, xp: 40000 },
     { name: 'Golemite Gauntlets', level: 65, xp: 20000 },
-    { name: 'Umbral, предмет', level: 70, xp: 40000 },
+    { name: 'Umbral item', level: 70, xp: 40000 },
     { name: 'Ancient Scimitar / Shield', level: 85, xp: 65000 },
     { name: 'Ancient Pickaxe / Axe / Platelegs, Soulgazer S1', level: 85, xp: 60000 },
     { name: 'Ancient Gauntlets / Boots', level: 85, xp: 55000 },
@@ -190,16 +193,16 @@ const LISTS = {
   ],
   // Только в plan.md
   rods: [
-    { name: 'Удочка 1 ур.', level: 1, xp: 5 },
-    { name: 'Удочка 10 ур.', level: 10, xp: 20 },
-    { name: 'Удочка 20 ур.', level: 20, xp: 50 },
-    { name: 'Удочка 30 ур.', level: 30, xp: 125 },
-    { name: 'Удочка 50 ур.', level: 50, xp: 500 },
-    { name: 'Удочка 60 ур.', level: 60, xp: 1000 },
-    { name: 'Удочка 70 ур.', level: 70, xp: 1500 },
-    { name: 'Удочка 80 ур.', level: 80, xp: 2000 },
-    { name: 'Удочка 85 ур.', level: 85, xp: 2250 },
-    { name: 'Удочка 90 ур.', level: 90, xp: 30000, note: 'Подозрительно большой опыт: проверьте в игре.' },
+    { name: 'Fishing Rod 1', level: 1, xp: 5 },
+    { name: 'Fishing Rod 10', level: 10, xp: 20 },
+    { name: 'Fishing Rod 20', level: 20, xp: 50 },
+    { name: 'Fishing Rod 30', level: 30, xp: 125 },
+    { name: 'Fishing Rod 50', level: 50, xp: 500 },
+    { name: 'Fishing Rod 60', level: 60, xp: 1000 },
+    { name: 'Fishing Rod 70', level: 70, xp: 1500 },
+    { name: 'Fishing Rod 80', level: 80, xp: 2000 },
+    { name: 'Fishing Rod 85', level: 85, xp: 2250 },
+    { name: 'Fishing Rod 90', level: 90, xp: 30000, note: 'suspicious' },
   ],
   // Только в plan.md
   weaving: [
@@ -264,7 +267,7 @@ const LISTS = {
     { name: 'Provocation Potion', level: 93, xp: 72656, xpWithHerbs: 89456, seconds: 155, materials: { Stonesage: 3, 'Disdained Eye': 5 } },
     { name: "Strigoi's Covenant", level: 97, xp: 72656, xpWithHerbs: 101792, seconds: 155, materials: { Dawnblossom: 3, 'Disdained Eye': 5 } },
     { name: "Death's Rally", level: 99, xp: 72656, xpWithHerbs: 101792, seconds: 155, materials: { Dawnblossom: 3, 'Disdained Eye': 5 } },
-    { name: 'Liquid Grace', level: 100, xp: 80000, xpWithHerbs: 80000, seconds: 180, materials: { Frostweed: 3, 'Severed Ear': 5 }, note: 'В режиме «Сбор + варка» сервер даёт те же 80 000 XP, что и за одну варку. Похоже, опыт за 3 Frostweed (36 825) не учтён.' }, // сервер не прибавил сбор трав: ожидалось 116825, отдаёт 80000
+    { name: 'Liquid Grace', level: 100, xp: 80000, xpWithHerbs: 80000, seconds: 180, materials: { Frostweed: 3, 'Severed Ear': 5 }, note: 'liquidGrace' }, // сервер не прибавил сбор трав: ожидалось 116825, отдаёт 80000
   ],
   herbs: [
     { name: 'Brightrose', level: 1, xp: 1 },
@@ -305,15 +308,15 @@ const LISTS = {
   ],
   // Только в plan.md, рецептов нет
   spellGear: [
-    { name: 'Nightspun, часть сета', level: 60, xp: 5000, note: 'Требуемый уровень зависит от части: 60–65.' },
+    { name: 'Nightspun set piece', level: 60, xp: 5000, note: 'nightspun' },
     { name: 'Golemite Staff', level: 75, xp: 900 },
     { name: 'Turmoil of Nydarax', level: 77, xp: 30000 },
-    { name: 'Slivers of Corruption / Torment / Rage / Disdain', level: null, xp: 10000, note: 'Требуемый уровень неизвестен.' },
-    { name: 'Corruption, часть сета', level: 80, xp: 50000 },
-    { name: 'Torment, часть сета', level: 81, xp: 55000 },
-    { name: 'Rage, часть сета', level: 82, xp: 60000 },
-    { name: 'Disdain, часть сета', level: 83, xp: 65000 },
-    { name: 'Turmoil, часть сета', level: 90, xp: 250000 },
+    { name: 'Slivers of Corruption / Torment / Rage / Disdain', level: null, xp: 10000, note: 'levelUnknown' },
+    { name: 'Corruption set piece', level: 80, xp: 50000 },
+    { name: 'Torment set piece', level: 81, xp: 55000 },
+    { name: 'Rage set piece', level: 82, xp: 60000 },
+    { name: 'Disdain set piece', level: 83, xp: 65000 },
+    { name: 'Turmoil set piece', level: 90, xp: 250000 },
   ],
 
   // ===== Бой =====
@@ -380,57 +383,46 @@ const LISTS = {
   ],
 };
 
-const UNITS = {
-  ore: ['руда', 'руды', 'руд'],
-  log: ['бревно', 'бревна', 'брёвен'],
-  fish: ['рыба', 'рыбы', 'рыб'],
-  bait: ['наживка', 'наживки', 'наживок'],
-  dish: ['блюдо', 'блюда', 'блюд'],
-  bar: ['слиток', 'слитка', 'слитков'],
-  item: ['предмет', 'предмета', 'предметов'],
-  potion: ['зелье', 'зелья', 'зелий'],
-  herb: ['трава', 'травы', 'трав'],
-  kill: ['убийство', 'убийства', 'убийств'],
-};
-
 /*
- * Навыки и режимы. Группа режима: list — ключ из LISTS; xp — какие поля складывать (по умолчанию xp);
+ * Навыки и режимы. id навыка и режима — ключи переводов skills и modes в lang.js (если режим один, он не показывается).
+ * unit — что считаем (ключ units), hint — ключ hints.
+ * Группа режима: list — ключ из LISTS; label — ключ groups; xp — какие поля складывать (по умолчанию xp);
  * uses: 'bar' — на действие уходит сам слиток, а не его руда.
  * crafted — у предметов режима должен быть рецепт; если его нет в данных, приложение скажет об этом.
  */
 const SKILLS = [
-  { id: 'mining', name: 'Mining', ru: 'Горное дело', gather: true, modes: [
-    { id: 'main', label: 'Добыча', unit: 'ore', groups: [{ list: 'mining' }] },
+  { id: 'mining', name: 'Mining', gather: true, modes: [
+    { id: 'main', unit: 'ore', groups: [{ list: 'mining' }] },
   ] },
-  { id: 'woodcutting', name: 'Woodcutting', ru: 'Рубка леса', gather: true, modes: [
-    { id: 'main', label: 'Рубка', unit: 'log', groups: [{ list: 'woodcutting' }] },
+  { id: 'woodcutting', name: 'Woodcutting', gather: true, modes: [
+    { id: 'main', unit: 'log', groups: [{ list: 'woodcutting' }] },
   ] },
-  { id: 'fishing', name: 'Fishing', ru: 'Рыбалка', modes: [
-    { id: 'main', label: 'По рыбе', unit: 'fish', groups: [{ list: 'fishing' }] },
-    { id: 'baits', label: 'По наживке', unit: 'bait', hint: 'Средний опыт по всем рыбам, которых ловят на эту наживку.', groups: [{ list: 'fishingBaits' }] },
+  { id: 'fishing', name: 'Fishing', gather: true, modes: [
+    { id: 'fish', unit: 'fish', groups: [{ list: 'fishing' }] },
+    { id: 'baits', unit: 'bait', hint: 'bait', groups: [{ list: 'fishingBaits' }] },
   ] },
-  { id: 'cooking', name: 'Cooking', ru: 'Готовка', modes: [
-    { id: 'main', label: 'По блюду', unit: 'dish', crafted: true, groups: [{ list: 'cooking' }] },
-    { id: 'baits', label: 'По наживке', unit: 'bait', hint: 'Средний опыт за готовку улова с одной наживки.', groups: [{ list: 'cookingBaits' }] },
+  { id: 'cooking', name: 'Cooking', modes: [
+    { id: 'dish', unit: 'dish', crafted: true, groups: [{ list: 'cooking' }] },
+    { id: 'baits', unit: 'bait', hint: 'bait', groups: [{ list: 'cookingBaits' }] },
   ] },
-  { id: 'smithing', name: 'Smithing', ru: 'Кузница', modes: [
-    { id: 'smelt', label: 'Плавка', unit: 'bar', crafted: true, groups: [{ label: 'Слитки', list: 'bars', xp: ['xpSmelt'] }, { label: 'Самородки', list: 'nuggets', unit: 'item' }] },
-    { id: 'forge', label: 'Ковка', unit: 'bar', crafted: true, hint: 'Опыт предмета = число слитков × опыт за слиток. У особых предметов опыт указан сразу за предмет.', groups: [{ label: 'За слиток', list: 'bars', xp: ['xpForge'], uses: 'bar' }, { label: 'Особые предметы', list: 'forgedItems', unit: 'item' }] },
-    { id: 'both', label: 'Плавка + ковка', unit: 'bar', crafted: true, hint: 'Каждый слиток выплавляете и куёте сами.', groups: [{ list: 'bars', xp: ['xpSmelt', 'xpForge'] }] },
+  { id: 'smithing', name: 'Smithing', modes: [
+    { id: 'smelt', unit: 'bar', crafted: true, groups: [{ label: 'bars', list: 'bars', xp: ['xpSmelt'] }, { label: 'special', list: 'nuggets', unit: 'item' }] },
+    { id: 'forge', unit: 'bar', crafted: true, hint: 'forge', groups: [{ label: 'bars', list: 'bars', xp: ['xpForge'], uses: 'bar' }, { label: 'special', list: 'forgedItems', unit: 'item' }] },
+    { id: 'smeltForge', unit: 'bar', crafted: true, groups: [{ list: 'bars', xp: ['xpSmelt', 'xpForge'] }] },
   ] },
-  { id: 'crafting', name: 'Crafting', ru: 'Ремесло', modes: [
-    { id: 'main', label: 'Создание', unit: 'item', crafted: true, groups: [{ label: 'Реликвии', list: 'relics' }, { label: 'Удочки', list: 'rods' }, { label: 'Ткачество', list: 'weaving' }] },
+  { id: 'crafting', name: 'Crafting', modes: [
+    { id: 'main', unit: 'item', crafted: true, groups: [{ label: 'relics', list: 'relics' }, { label: 'rods', list: 'rods' }, { label: 'weaving', list: 'weaving' }] },
   ] },
-  { id: 'alchemy', name: 'Alchemy', ru: 'Алхимия', modes: [
-    { id: 'brew', label: 'Варка', unit: 'potion', crafted: true, groups: [{ list: 'potions' }] },
-    { id: 'both', label: 'Сбор + варка', unit: 'potion', crafted: true, hint: 'Опыт за зелье вместе со сбором трав для него.', groups: [{ list: 'potions', xp: ['xpWithHerbs'] }] },
-    { id: 'herbs', label: 'Сбор трав', unit: 'herb', groups: [{ list: 'herbs' }] },
+  { id: 'alchemy', name: 'Alchemy', modes: [
+    { id: 'brew', unit: 'potion', crafted: true, groups: [{ list: 'potions' }] },
+    { id: 'gatherBrew', unit: 'potion', crafted: true, groups: [{ list: 'potions', xp: ['xpWithHerbs'] }] },
+    { id: 'herbs', unit: 'herb', groups: [{ list: 'herbs' }] },
   ] },
-  { id: 'spellbinding', name: 'Spellbinding', ru: 'Чары', modes: [
-    { id: 'main', label: 'Создание', unit: 'item', crafted: true, groups: [{ label: 'Книги', list: 'tomes' }, { label: 'Снаряжение', list: 'spellGear' }] },
+  { id: 'spellbinding', name: 'Spellbinding', modes: [
+    { id: 'main', unit: 'item', crafted: true, groups: [{ label: 'tomes', list: 'tomes' }, { label: 'gear', list: 'spellGear' }] },
   ] },
-  { id: 'combat', name: 'Combat', ru: 'Бой', combat: true, modes: [
-    { id: 'main', label: 'Монстры', unit: 'kill', groups: [{ list: 'monsters' }] },
+  { id: 'combat', name: 'Combat', combat: true, modes: [
+    { id: 'main', unit: 'kill', groups: [{ list: 'monsters' }] },
   ] },
 ];
 
@@ -438,46 +430,58 @@ const NON_COMBAT = SKILLS.filter(s => !s.combat).map(s => s.id);
 
 /*
  * Бонусы перемножаются. pct — проценты; for — 'навык' или 'навык/режим';
- * perSkill — выбор хранится отдельно для каждого навыка; taskOnly — только при выполнении задания.
+ * perSkill — выбор хранится отдельно для каждого навыка; taskOnly — только при выполнении задания;
+ * name — название из игры, text — ключ перевода; charges и minutes — на сколько хватает.
  */
 const BONUSES = [
   // 5 частей: по plan.md +1% (элитный +2%) за часть, полный сет +6% (+12%); число частей — вики
-  { id: 'set', label: 'Сет навыка', for: NON_COMBAT, perSkill: true, options: [
-    { label: 'Нет', pct: 0 },
-    { label: 'I–III, 1 часть', pct: 1 }, { label: 'I–III, 2 части', pct: 2 }, { label: 'I–III, 3 части', pct: 3 }, { label: 'I–III, 4 части', pct: 4 }, { label: 'I–III, полный', pct: 6 },
-    { label: 'Элитный, 1 часть', pct: 2 }, { label: 'Элитный, 2 части', pct: 4 }, { label: 'Элитный, 3 части', pct: 6 }, { label: 'Элитный, 4 части', pct: 8 }, { label: 'Элитный, полный', pct: 12 },
+  { id: 'set', text: 'skillSet', for: NON_COMBAT, perSkill: true, options: [
+    { text: 'none', pct: 0 },
+    { prefix: 'I–III', parts: 1, pct: 1 }, { prefix: 'I–III', parts: 2, pct: 2 }, { prefix: 'I–III', parts: 3, pct: 3 }, { prefix: 'I–III', parts: 4, pct: 4 }, { prefix: 'I–III', parts: 5, pct: 6 },
+    { text: 'elite', parts: 1, pct: 2 }, { text: 'elite', parts: 2, pct: 4 }, { text: 'elite', parts: 3, pct: 6 }, { text: 'elite', parts: 4, pct: 8 }, { text: 'elite', parts: 5, pct: 12 },
   ] },
-  { id: 'worldBoost', label: 'World Boost', pct: 50, for: [...NON_COMBAT, 'combat'] },
-  { id: 'wisdom', label: 'Relic of Wisdom', pct: 5, for: NON_COMBAT },
-  { id: 'prospector', label: "Prospector's Necklace", pct: 5, for: ['mining'] }, // РАСХОЖДЕНИЕ внутри plan.md: OxiniX +4%, CoA Calculator +5%; на сервере бонусов нет, взято значение CoA Calculator
-  { id: 'infernalRing', label: 'Infernal Ring', hint: '150 зарядов', pct: 4, for: ['smithing'] },
-  { id: 'infernalHammer', label: 'Infernal Hammer', hint: '2000 зарядов', pct: 4, for: ['smithing'] },
-  { id: 'forsworn', label: 'Forsworn Focus', hint: '5 минут', pct: 5, for: ['mining', 'woodcutting', 'fishing', 'alchemy/herbs'] },
-  { id: 'relicExp', label: 'Relic of Experience', pct: 5, for: ['combat'] },
-  { id: 'taskmaster', label: "Taskmaster's Brew", hint: '10 минут, только цели заданий', pct: 15, for: ['combat'], taskOnly: true },
-  { id: 'expPotion', label: 'Зелье опыта', for: ['combat'], options: [
-    { label: 'Нет', pct: 0 }, { label: 'Малое или среднее', pct: 5 }, { label: 'Большое', pct: 10 },
+  { id: 'worldBoost', name: 'World Boost', pct: 50, for: [...NON_COMBAT, 'combat'] },
+  { id: 'wisdom', name: 'Relic of Wisdom', pct: 5, for: NON_COMBAT },
+  { id: 'prospector', name: "Prospector's Necklace", charges: 1000, pct: 5, for: ['mining'] }, // РАСХОЖДЕНИЕ внутри plan.md: +4% и +5%. Верно +5% и 1000 зарядов: так в патчноутах, https://curseofaros.wiki/wiki/Updates
+  { id: 'infernalRing', name: 'Infernal Ring', charges: 150, pct: 4, for: ['smithing'] },
+  { id: 'infernalHammer', name: 'Infernal Hammer', charges: 2000, pct: 4, for: ['smithing'] },
+  { id: 'forsworn', name: 'Forsworn Focus', minutes: 5, pct: 5, for: ['mining', 'woodcutting', 'fishing', 'alchemy/herbs'] },
+  { id: 'relicExp', name: 'Relic of Experience', pct: 5, for: ['combat'] },
+  { id: 'taskmaster', name: "Taskmaster's Brew", minutes: 10, pct: 15, for: ['combat'], taskOnly: true },
+  { id: 'expPotion', text: 'expPotion', for: ['combat'], options: [
+    { text: 'none', pct: 0 }, { text: 'potionSmall', pct: 5 }, { text: 'potionLarge', pct: 10 },
   ] },
 ];
 
-// Скорость кирки и топора: уровень инструмента → секунды (plan.md)
+// Скорость кирки (у топора такая же): уровень инструмента → секунды (plan.md)
 const TOOLS = [
   { level: 1, seconds: 1.75 }, { level: 10, seconds: 1.65 }, { level: 20, seconds: 1.5 }, { level: 30, seconds: 1.4 }, { level: 50, seconds: 1.2 },
   { level: 60, seconds: 1.1 }, { level: 70, seconds: 1 }, { level: 80, seconds: 0.9 }, { level: 90, seconds: 0.8 }, { level: 95, seconds: 0.75 },
 ];
 
-// Награда Taskboard как доля базового XP монстра за каждое назначенное убийство (plan.md)
+/*
+ * Замер добычи, от которого считается время. Удар кирки даёт руду не всегда, а шанса на удар нигде не опубликовано,
+ * поэтому берём реальную добычу в час (perHour) и пересчитываем на кирку и уровень игрока.
+ *   perHour — CoA Balby, 13.04.2020, по 15 минут на руду: 95 уровень, Umbral Pickaxe (0,8 с), Rocky 78, реликвии Nature.
+ *             https://www.youtube.com/watch?v=CUpQsMUDkGc (без лишних руд от Umbral Pickaxe: за них нет опыта)
+ *   lowLevelShare — он же, одинаковая бронзовая кирка: 1 уровень добыл 6 инвентарей меди, 95 уровень — 9.
+ *             https://www.youtube.com/watch?v=spX0S7FMO8A
+ * Точность: для сравнения, у ReddRewka с Varaxite Pickaxe вышло Cobalt 360, Varaxium 314, Coal 1376 в час.
+ */
+const GATHER_TEST = { toolSeconds: 0.8, level: 95, lowLevelShare: 6 / 9 };
+
+// Награда Taskboard как доля базового XP монстра за каждое назначенное убийство (plan.md). id — ключ tasks в lang.js
 const TASK_REWARDS = [
-  { id: 'none', label: 'Без задания', share: 0 },
-  { id: 'half', label: 'Обычное: половина XP монстра', share: 0.5 },
-  { id: 'full', label: 'Полный XP монстра', share: 1 },
+  { id: 'none', share: 0 },
+  { id: 'half', share: 0.5 },
+  { id: 'full', share: 1 },
 ];
 
 const GAME_DATA = {
   maxLevel: 120,
   petMaxLevel: 110,
   petShare: 1 / 5, // питомец получает 1/5 боевого опыта
-  lists: LISTS, units: UNITS, skills: SKILLS, bonuses: BONUSES, tools: TOOLS, taskRewards: TASK_REWARDS,
+  lists: LISTS, skills: SKILLS, bonuses: BONUSES, tools: TOOLS, gatherTest: GATHER_TEST, taskRewards: TASK_REWARDS,
 };
 
 if (typeof module !== 'undefined') module.exports = GAME_DATA;

@@ -1,8 +1,8 @@
 {
-  "name": "Калькулятор Exp — Curse of Aros",
+  "name": "Exp Calculator — Curse of Aros",
   "short_name": "CoA Exp",
-  "description": "Сколько действий, материалов и времени нужно до следующего уровня.",
-  "lang": "ru",
+  "description": "Actions, materials and time to your next level. Works offline.",
+  "lang": "en",
   "id": "./",
   "start_url": "./",
   "scope": "./",

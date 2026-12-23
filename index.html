@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="ru">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Калькулятор Exp — Curse of Aros</title>
-  <meta name="description" content="Сколько действий, материалов и времени нужно до следующего уровня в Curse of Aros.">
+  <title>Exp Calculator — Curse of Aros</title>
+  <meta name="description" content="Actions, materials and time to your next level in Curse of Aros. Works offline.">
   <meta name="theme-color" content="#eef0f3" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#14181f" media="(prefers-color-scheme: dark)">
   <link rel="manifest" href="manifest.json">
@@ -12,61 +12,66 @@
   <link rel="apple-touch-icon" href="icons/icon-180.png">
   <link rel="stylesheet" href="style.css">
 </head>
+<!-- data-t — текст из lang.js, data-aria — подпись для экранного диктора (через пробел — несколько ключей) -->
 <body>
   <header>
-    <h1>Калькулятор Exp</h1>
-    <p>Curse of Aros</p>
+    <div>
+      <h1 data-t="title"></h1>
+      <p>Curse of Aros</p>
+    </div>
+    <select id="lang" data-aria="language"></select>
   </header>
 
   <main>
     <div class="inputs">
-      <nav id="skills" aria-label="Навык"></nav>
+      <nav id="skills" data-aria="skill"></nav>
 
       <section aria-labelledby="h-levels">
-        <h2 id="h-levels">Уровни</h2>
+        <h2 id="h-levels" data-t="levels"></h2>
         <div class="levels">
-          <span></span><span class="col">Уровень</span><span class="col">Всего XP</span>
-          <span class="row">Сейчас</span>
-          <input id="cur-level" inputmode="numeric" autocomplete="off" aria-label="Текущий уровень">
-          <input id="cur-xp" inputmode="numeric" autocomplete="off" aria-label="Текущий XP">
-          <span class="row">Цель</span>
-          <input id="target-level" inputmode="numeric" autocomplete="off" aria-label="Целевой уровень">
-          <input id="target-xp" inputmode="numeric" autocomplete="off" aria-label="Целевой XP">
+          <span></span><span class="col" data-t="level"></span><span class="col" data-t="totalXp"></span>
+          <span class="row" data-t="now"></span>
+          <input id="cur-level" inputmode="numeric" autocomplete="off" data-aria="now level">
+          <input id="cur-xp" inputmode="numeric" autocomplete="off" data-aria="now totalXp">
+          <span class="row" data-t="goal"></span>
+          <input id="target-level" inputmode="numeric" autocomplete="off" data-aria="goal level">
+          <input id="target-xp" inputmode="numeric" autocomplete="off" data-aria="goal totalXp">
         </div>
       </section>
 
       <section aria-labelledby="h-item">
-        <h2 id="h-item">Что делаете</h2>
-        <div id="modes" class="modes" role="group" aria-label="Способ"></div>
+        <h2 id="h-item" data-t="doing"></h2>
+        <div id="modes" class="modes" role="group" data-aria="method"></div>
         <select id="item" aria-labelledby="h-item"></select>
-        <label id="custom-row" class="field"><span>XP за убийство</span><input id="custom-xp" inputmode="decimal" autocomplete="off"></label>
+        <label id="custom-row" class="field"><span data-t="xpPerKill"></span><input id="custom-xp" inputmode="decimal" autocomplete="off"></label>
         <p id="item-facts" class="facts"></p>
         <p id="item-warn" class="warn"></p>
         <p id="item-note" class="note"></p>
       </section>
 
       <section id="gather" aria-labelledby="h-gather">
-        <h2 id="h-gather">Для оценки времени</h2>
-        <label class="field"><span id="tool-label"></span><select id="tool"></select></label>
-        <label class="field"><span id="nodes-label"></span><input id="nodes" inputmode="numeric" autocomplete="off"></label>
+        <h2 id="h-gather" data-t="forTime"></h2>
+        <label id="tool-row" class="field"><span data-t="pickaxe"></span><select id="tool"></select></label>
+        <label class="field"><span data-t="rate"></span><input id="rate" inputmode="numeric" autocomplete="off"></label>
+        <p id="rate-note" class="note"></p>
       </section>
 
       <section id="combat" aria-labelledby="h-combat">
-        <h2 id="h-combat">Задание и питомец</h2>
-        <label class="field stack"><span>Награда Taskboard</span><select id="task"></select></label>
-        <label class="field"><span>Уровень питомца</span><input id="pet-level" inputmode="numeric" autocomplete="off"></label>
-        <label class="field"><span>XP питомца</span><input id="pet-xp" inputmode="numeric" autocomplete="off"></label>
+        <h2 id="h-combat" data-t="taskPet"></h2>
+        <label class="field stack"><span data-t="taskReward"></span><select id="task"></select></label>
+        <label class="field"><span data-t="petLevel"></span><input id="pet-level" inputmode="numeric" autocomplete="off"></label>
+        <label class="field"><span data-t="petXp"></span><input id="pet-xp" inputmode="numeric" autocomplete="off"></label>
       </section>
 
       <section aria-labelledby="h-bonuses">
-        <h2 id="h-bonuses">Бонусы к опыту <output id="mult"></output></h2>
+        <div class="head"><h2 id="h-bonuses" data-t="bonuses"></h2><output id="mult"></output></div>
         <div id="bonuses"></div>
-        <label class="field"><span>Другой бонус, %</span><input id="custom-bonus" inputmode="decimal" autocomplete="off"></label>
+        <label class="field"><span data-t="otherBonus"></span><input id="custom-bonus" inputmode="decimal" autocomplete="off"></label>
       </section>
     </div>
 
     <section id="result" aria-labelledby="h-result">
-      <h2 id="h-result">Результат</h2>
+      <h2 id="h-result" data-t="result"></h2>
       <p class="total" aria-live="polite"><b id="count"></b> <span id="count-unit"></span></p>
       <dl id="details"></dl>
       <div id="materials"></div>
@@ -74,9 +79,11 @@
     </section>
   </main>
 
-  <a id="bar" href="#result"><b id="bar-count"></b><span id="bar-unit"></span></a>
+  <a id="bar" href="#result"><b id="bar-count"></b><span><span id="bar-unit"></span><span id="bar-xp"></span></span></a>
 
   <script src="data.js"></script>
+  <script src="lang.js"></script>
+  <script src="i18n.js"></script>
   <script src="calc.js"></script>
   <script src="app.js"></script>
 </body>

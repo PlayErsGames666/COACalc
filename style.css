@@ -41,9 +41,10 @@ body {
   padding: env(safe-area-inset-top) env(safe-area-inset-right) calc(84px + env(safe-area-inset-bottom)) env(safe-area-inset-left);
 }
 header, main { max-width: 960px; margin: 0 auto; padding: 0 12px; }
-header { display: flex; align-items: baseline; justify-content: space-between; padding-block: 14px 10px; }
+header { display: flex; align-items: center; gap: 12px; justify-content: space-between; padding-block: 14px 10px; }
 h1 { margin: 0; font-size: 20px; line-height: 1.2; }
 header p { margin: 0; color: var(--muted); font-size: 14px; }
+header #lang { width: auto; max-width: 50%; height: 44px; background: var(--surface); }
 h2 { margin: 0 0 12px; font-size: 16px; line-height: 1.3; }
 .inputs { display: grid; gap: 12px; }
 section { background: var(--surface); border-radius: 12px; padding: 14px; min-width: 0; }
@@ -53,7 +54,7 @@ main { display: grid; gap: 12px; grid-template-columns: minmax(0, 1fr); }
 #skills { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
 #skills button {
   min-height: 52px; padding: 6px 4px; border: 1px solid var(--line); border-radius: 10px;
-  background: var(--surface); color: var(--ink); font: inherit; font-size: 15px; line-height: 1.25; cursor: pointer;
+  background: var(--surface); color: var(--ink); font: inherit; font-size: 15px; line-height: 1.25; cursor: pointer; overflow-wrap: anywhere;
 }
 #skills small { display: block; font-size: 12px; color: var(--muted); }
 #skills [aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 600; }
@@ -71,10 +72,11 @@ select { text-overflow: ellipsis; }
 .levels #cur-level, .levels #target-level { font-size: 20px; font-weight: 600; }
 .field { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; align-items: center; margin-top: 10px; }
 h2 + .field { margin-top: 0; }
+#tool-row[hidden] + .field { margin-top: 0; }
 /* Длинные варианты в списке: подпись сверху, список на всю ширину */
 .field.stack { grid-template-columns: minmax(0, 1fr); gap: 4px; }
 
-.modes { display: flex; gap: 6px; margin-bottom: 10px; }
+.modes { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
 .modes button {
   flex: 1 1 auto; min-height: 44px; padding: 4px 8px; border: 1px solid var(--line); border-radius: 8px;
   background: none; color: var(--ink); font: inherit; font-size: 15px; line-height: 1.2; cursor: pointer;
@@ -87,7 +89,8 @@ h2 + .field { margin-top: 0; }
 .facts:empty, .note:empty, .warn:empty { display: none; }
 
 /* Бонусы */
-#mult { float: right; color: var(--accent); }
+.head { display: flex; justify-content: space-between; gap: 12px; }
+#mult { color: var(--accent); font-weight: 700; }
 .check { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 12px; align-items: center; min-height: 46px; border-top: 1px solid var(--line); cursor: pointer; }
 .field + .check { margin-top: 12px; }
 #bonuses > .check:first-child { border-top: 0; }
@@ -105,19 +108,21 @@ h2 + .field { margin-top: 0; }
 dl { margin: 0; }
 dl div, #materials li { display: flex; justify-content: space-between; gap: 16px; padding: 9px 0; border-top: 1px solid var(--line); }
 dt { color: var(--muted); }
-dd { margin: 0; font-weight: 600; text-align: right; }
+dd { margin: 0; font-weight: 600; text-align: end; }
 #materials h3 { margin: 16px 0 6px; font-size: 15px; }
 #materials ul { margin: 0; padding: 0; list-style: none; }
 #materials b { font-weight: 600; }
 
 #bar {
-  position: fixed; inset: auto 0 0; display: flex; align-items: baseline; gap: 10px;
-  padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+  position: fixed; inset: auto 0 0; display: flex; align-items: center; gap: 12px;
+  padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
   background: var(--accent); color: var(--on-accent); text-decoration: none;
 }
 #bar b { font-size: 26px; line-height: 1.2; white-space: nowrap; }
 #bar b.text { font-size: 18px; white-space: normal; }
-#bar span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#bar > span { min-width: 0; line-height: 1.25; }
+#bar span span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#bar-xp { font-weight: 600; }
 
 @media (min-width: 800px) {
   body { padding-bottom: 32px; }
@@ -126,3 +131,4 @@ dd { margin: 0; font-weight: 600; text-align: right; }
   #bar { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+@media (max-width: 340px) { .field:not(.stack) { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); } }

@@ -43,7 +43,7 @@ const Calc = (() => {
           key: `${g.list}:${it.name}`, name: it.name, level: it.level, gold: it.gold, note: it.note,
           xp: parts.reduce((a, b) => a + b, 0),
           unit: g.unit || mode.unit,
-          respawn: it.respawn, seconds: it.seconds,
+          respawn: it.respawn, perHour: it.perHour, seconds: it.seconds,
           materials: g.uses === 'bar' ? { [`${it.name} Bar`]: 1 } : it.materials,
         }];
       }),
@@ -55,35 +55,30 @@ const Calc = (() => {
   const materialsFor = (materials, count) => Object.entries(materials || {}).map(([name, n]) => ({ name, count: n * count }));
 
   /*
-   * Оценка времени сбора: одна жила или дерево даёт один ресурс за один цикл инструмента, потом восстанавливается.
-   * При обходе nodes точек действие занимает (инструмент + респаун) / nodes, но не меньше цикла инструмента.
+   * Ожидаемая добыча в час по чужому замеру: быстрее кирка — чаще удары, выше уровень — чаще удар удачный.
+   * Между 1 уровнем и уровнем замера шанс растёт равномерно, дальше не меняем: данных нет.
    */
-  const gatherSeconds = (count, toolSeconds, respawn, nodes) =>
-    count * Math.max(toolSeconds, (toolSeconds + respawn) / Math.max(1, nodes));
+  function gatherRate(perHour, toolSeconds, level, test) {
+    const progress = clamp((level - 1) / (test.level - 1), 0, 1);
+    return perHour * (test.toolSeconds / toolSeconds) * (test.lowLevelShare + (1 - test.lowLevelShare) * progress);
+  }
 
   function petResult(petXp, playerCombatXp, share, maxLevel) {
     const gained = Math.floor(playerCombatXp * share);
     return { gained, level: levelForXp(petXp + gained, maxLevel) };
   }
 
-  // 1 бревно, 2 бревна, 5 брёвен
-  function plural(n, [one, few, many]) {
-    const d = n % 10, h = n % 100;
-    if (d === 1 && h !== 11) return one;
-    return d >= 2 && d <= 4 && (h < 12 || h > 14) ? few : many;
-  }
-
+  // Длительность частями: 5400 → [[1, 'hour'], [30, 'minute']]
   function duration(seconds) {
-    if (seconds < 60) return `${Math.ceil(seconds)} с`;
-    const min = Math.ceil(seconds / 60);
-    if (min < 60) return `${min} мин`;
-    const h = Math.floor(min / 60);
-    if (h < 48) return min % 60 ? `${h} ч ${min % 60} мин` : `${h} ч`;
-    const d = Math.floor(h / 24);
-    return h % 24 ? `${d} д ${h % 24} ч` : `${d} д`;
+    if (seconds < 60) return [[Math.ceil(seconds), 'second']];
+    const min = Math.ceil(seconds / 60), h = Math.floor(min / 60);
+    const parts = min < 60 ? [[min, 'minute']]
+      : h < 48 ? [[h, 'hour'], [min % 60, 'minute']]
+      : [[Math.floor(h / 24), 'day'], [h % 24, 'hour']];
+    return parts.filter(([n]) => n);
   }
 
-  return { MAX_LEVEL, XP, clamp, xpForLevel, levelForXp, multiplier, actions, modeGroups, bonusApplies, materialsFor, gatherSeconds, petResult, plural, duration };
+  return { MAX_LEVEL, XP, clamp, xpForLevel, levelForXp, multiplier, actions, modeGroups, bonusApplies, materialsFor, gatherRate, petResult, duration };
 })();
 
 if (typeof module !== 'undefined') module.exports = Calc;

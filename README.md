@@ -2,6 +2,10 @@
 
 Считает, сколько действий, материалов и времени нужно до следующего уровня. Работает офлайн и ставится на телефон как приложение.
 
+Exp calculator for Curse of Aros: actions, materials and time to your next level. Works offline.
+
+**Языки / Languages:** العربية, Deutsch, English, Español, Filipino, Français, हिन्दी, Indonesia, Polski, Português, Русский, Türkçe, Tiếng Việt. Нашли ошибку в переводе — поправьте `lang.js`.
+
 **Открыть:** https://playersgames666.github.io/COACalc/
 
 ## Установка на телефон
@@ -15,6 +19,8 @@
 | --- | --- |
 | `data.js` | все игровые данные: после патча игры правьте только его |
 | `calc.js` | формулы |
+| `lang.js` | тексты на всех языках; как добавить язык, написано в начале файла |
+| `i18n.js` | выбор языка, формы слов, запись чисел |
 | `app.js`, `index.html`, `style.css` | интерфейс |
 | `sw.js`, `manifest.json`, `icons/` | офлайн-режим и установка |
 | `tests/` | тесты |

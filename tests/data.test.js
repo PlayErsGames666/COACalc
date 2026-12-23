@@ -4,6 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const Calc = require('../calc.js');
 const DATA = require('../data.js');
+const LANGS = require('../lang.js');
 
 const root = path.join(__dirname, '..');
 const read = f => fs.readFileSync(path.join(root, f), 'utf8');
@@ -27,7 +28,7 @@ test('каждый режим каждого навыка даёт непуст�
     m.groups.forEach(g => used.add(g.list));
     for (const g of Calc.modeGroups(DATA, m)) {
       assert.ok(g.items.length, `${s.id}/${m.id}`);
-      for (const it of g.items) assert.ok(it.xp > 0 && DATA.units[it.unit], it.key);
+      for (const it of g.items) assert.ok(it.xp > 0 && LANGS.en.units[it.unit], it.key);
     }
   }
   assert.deepEqual([...used].sort(), Object.keys(DATA.lists).sort());
@@ -56,7 +57,7 @@ test('«сбор + варка» = варка + опыт за травы (кро�
 });
 
 test('приложение не обращается к чужим серверам', () => {
-  for (const f of ['index.html', 'style.css', 'app.js', 'calc.js', 'sw.js', 'manifest.json']) assert.doesNotMatch(read(f), /https?:\/\/|onrender/, f);
+  for (const f of ['index.html', 'style.css', 'app.js', 'calc.js', 'lang.js', 'i18n.js', 'sw.js', 'manifest.json']) assert.doesNotMatch(read(f), /https?:\/\/|onrender/, f);
 });
 
 test('офлайн-кэш содержит все файлы приложения, и они существуют', () => {
@@ -65,4 +66,12 @@ test('офлайн-кэш содержит все файлы приложени�
   const linked = [...read('index.html').matchAll(/(?:src|href)="([^"#]+)"/g)].map(m => m[1]);
   const icons = JSON.parse(read('manifest.json')).icons.map(i => i.src);
   for (const f of [...linked, ...icons]) assert.ok(assets.includes(f), `${f} нет в sw.js`);
+});
+
+test('поля предмета доходят из данных до интерфейса', () => {
+  const [group] = Calc.modeGroups(DATA, DATA.skills.find(s => s.id === 'mining').modes[0]);
+  const cobalt = group.items.find(i => i.name === 'Cobalt');
+  const { respawn, perHour, level, xp } = find('mining', 'Cobalt');
+  assert.ok(perHour > 0);
+  assert.deepEqual([cobalt.respawn, cobalt.perHour, cobalt.level, cobalt.xp], [respawn, perHour, level, xp]);
 });

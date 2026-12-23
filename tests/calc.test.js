@@ -58,11 +58,25 @@ test('награда за задание прибавляется после б�
   assert.equal(Calc.actions(0, 2000, 100, [50], 50), 10);
 });
 
-test('материалы и время сбора', () => {
+test('материалы', () => {
   assert.deepEqual(Calc.materialsFor({ 'Iron Ore': 2, Coal: 1 }, 10), [{ name: 'Iron Ore', count: 20 }, { name: 'Coal', count: 10 }]);
-  assert.equal(Calc.gatherSeconds(10, 1, 9, 1), 100);
-  assert.equal(Calc.gatherSeconds(10, 1, 9, 5), 20);
-  assert.equal(Calc.gatherSeconds(10, 1, 9, 50), 10); // быстрее инструмента нельзя
+});
+
+test('добыча в час: в условиях замера равна замеру, хуже кирка или уровень — меньше', () => {
+  const rate = (tool, level) => Calc.gatherRate(659, tool, level, DATA.gatherTest);
+  assert.equal(rate(0.8, 95), 659);
+  assert.equal(rate(0.8, 120), 659); // выше уровня замера данных нет
+  assert.ok(Math.abs(rate(1.6, 95) - 659 / 2) < 1e-9);
+  assert.ok(Math.abs(rate(0.8, 1) - 659 * 2 / 3) < 1e-9);
+  assert.ok(rate(0.8, 60) > rate(0.8, 30));
+});
+
+test('оценка добычи не дальше чем в полтора раза от независимого замера ReddRewka', () => {
+  // Varaxite Pickaxe (1 с), для неё нужен 70 уровень
+  for (const [ore, seen] of [['Cobalt', 360], ['Varaxium', 314], ['Coal', 1376]]) {
+    const est = Calc.gatherRate(DATA.lists.mining.find(i => i.name === ore).perHour, 1, 70, DATA.gatherTest);
+    assert.ok(Math.max(est / seen, seen / est) < 1.5, `${ore}: ${Math.round(est)} и ${seen}`);
+  }
 });
 
 test('питомец получает 1/5 и не выше 110 уровня', () => {
@@ -70,9 +84,8 @@ test('питомец получает 1/5 и не выше 110 уровня', ()
   assert.equal(Calc.petResult(0, 1e12, DATA.petShare, DATA.petMaxLevel).level, 110);
 });
 
-test('склонения и длительность', () => {
-  const forms = DATA.units.log;
-  assert.deepEqual([1, 2, 5, 11, 12, 21, 22, 111, 2769].map(n => Calc.plural(n, forms)),
-    ['бревно', 'бревна', 'брёвен', 'брёвен', 'брёвен', 'бревно', 'бревна', 'брёвен', 'брёвен']);
-  assert.deepEqual([5, 60, 3600, 5400, 172800, 180000].map(Calc.duration), ['5 с', '1 мин', '1 ч', '1 ч 30 мин', '2 д', '2 д 2 ч']);
+test('длительность', () => {
+  assert.deepEqual([5, 60, 3600, 5400, 172800, 180000].map(Calc.duration), [
+    [[5, 'second']], [[1, 'minute']], [[1, 'hour']], [[1, 'hour'], [30, 'minute']], [[2, 'day']], [[2, 'day'], [2, 'hour']],
+  ]);
 });
