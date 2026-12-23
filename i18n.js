@@ -24,7 +24,7 @@ const I18n = (() => {
     // Целое: разделители тысяч любые, поэтому просто собираем цифры. Дробное: см. ниже.
     function parse(text, integer) {
       let s = text.replace(DIGITS, d => d.charCodeAt(0) - (d >= '\u0966' ? 0x966 : d >= '\u06F0' ? 0x6F0 : 0x660))
-        .replace(/[\s'’٬]/g, '').replace(/٫/g, '.');
+        .replace(/[\s'’٬%٪]/g, '').replace(/٫/g, '.');
       if (!/^[\d.,]*\d[\d.,]*$/.test(s)) return null;
       if (integer) return Number(s.replace(/[.,]/g, ''));
       const seps = s.match(/[.,]/g) || [];

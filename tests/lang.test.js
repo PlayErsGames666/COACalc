@@ -52,7 +52,7 @@ test('ключи из data.js, index.html и app.js есть в перевода
   for (const b of DATA.bonuses) for (const x of [b, ...(b.options || [])]) if (x.text) has(`ui.${x.text}`); else assert.ok(x.name || x.prefix);
   for (const r of DATA.taskRewards) has(`tasks.${r.id}`);
   for (const it of Object.values(DATA.lists).flat()) if (it.note) has(`notes.${it.note}`);
-  for (const [, keys] of read('index.html').matchAll(/data-(?:t|aria)="([^"]+)"/g)) keys.split(' ').forEach(k => has(`ui.${k}`));
+  for (const [, keys] of read('index.html').matchAll(/data-(?:t|aria)="([^"]+)"/g)) keys.split(' ').filter(k => k !== '%').forEach(k => has(`ui.${k}`));
   for (const [, k] of read('app.js').matchAll(/\bt\('(\w+)'/g)) has(`ui.${k}`);
 });
 
@@ -78,6 +78,8 @@ test('ввод: разные разделители и цифры', () => {
   assert.equal(p('ar', '٢٫٥'), 2.5);
   assert.equal(p('ar', '۷۰', true), 70);
   assert.equal(p('hi', '६०', true), 60);
+  assert.equal(p('ru', '45,3%'), 45.3);
+  assert.equal(p('en', '45.3 %'), 45.3);
   for (const bad of ['', 'abc', '.', '-5']) assert.equal(p('en', bad), null, bad);
 });
 

@@ -29,14 +29,19 @@
       <section aria-labelledby="h-levels">
         <h2 id="h-levels" data-t="levels"></h2>
         <div class="levels">
-          <span></span><span class="col" data-t="level"></span><span class="col" data-t="totalXp"></span>
-          <span class="row" data-t="now"></span>
-          <input id="cur-level" inputmode="numeric" autocomplete="off" data-aria="now level">
-          <input id="cur-xp" inputmode="numeric" autocomplete="off" data-aria="now totalXp">
-          <span class="row" data-t="goal"></span>
-          <input id="target-level" inputmode="numeric" autocomplete="off" data-aria="goal level">
-          <input id="target-xp" inputmode="numeric" autocomplete="off" data-aria="goal totalXp">
+          <div class="who now">
+            <h3 data-t="now"></h3>
+            <label><span data-t="level"></span><input id="cur-level" inputmode="numeric" autocomplete="off" data-aria="now level"></label>
+            <label><span>%</span><input id="cur-pct" inputmode="decimal" autocomplete="off" data-aria="now level %"></label>
+            <label class="wide"><span data-t="totalXp"></span><input id="cur-xp" inputmode="numeric" autocomplete="off" data-aria="now totalXp"></label>
+          </div>
+          <div class="who">
+            <h3 data-t="goal"></h3>
+            <label class="wide"><span data-t="level"></span><input id="target-level" inputmode="numeric" autocomplete="off" data-aria="goal level"></label>
+            <label class="wide"><span data-t="totalXp"></span><input id="target-xp" inputmode="numeric" autocomplete="off" data-aria="goal totalXp"></label>
+          </div>
         </div>
+        <div class="xpbar" aria-hidden="true"><i id="xp-fill"></i></div>
       </section>
 
       <section aria-labelledby="h-item">

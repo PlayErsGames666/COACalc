@@ -65,7 +65,8 @@ test('офлайн-кэш содержит все файлы приложени�
   for (const a of assets) assert.ok(a === './' || fs.existsSync(path.join(root, a)), a);
   const linked = [...read('index.html').matchAll(/(?:src|href)="([^"#]+)"/g)].map(m => m[1]);
   const icons = JSON.parse(read('manifest.json')).icons.map(i => i.src);
-  for (const f of [...linked, ...icons]) assert.ok(assets.includes(f), `${f} нет в sw.js`);
+  const styled = [...read('style.css').matchAll(/url\("([^"]+)"\)/g)].map(m => m[1]);
+  for (const f of [...linked, ...icons, ...styled]) assert.ok(assets.includes(f), `${f} нет в sw.js`);
 });
 
 test('поля предмета доходят из данных до интерфейса', () => {

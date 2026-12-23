@@ -15,6 +15,18 @@ const Calc = (() => {
     return level;
   }
 
+  // Процент внутри уровня, как в игре: 0 — уровень только что взят. На последнем уровне всегда 0.
+  function levelPercent(xp) {
+    const level = levelForXp(xp);
+    if (level === MAX_LEVEL) return 0;
+    // Округляем до сотых, но до 100 не дотягиваем: это уже следующий уровень
+    return Math.min(99.99, Math.round((xp - XP[level - 1]) / (XP[level] - XP[level - 1]) * 1e4) / 100);
+  }
+  function xpForPercent(level, pct) {
+    const from = xpForLevel(level), size = xpForLevel(level + 1) - from;
+    return from + clamp(Math.round(size * pct / 100), 0, Math.max(0, size - 1));
+  }
+
   // Цель по умолчанию — следующий десяток уровней: 60 → 70, 75 → 80
   const nextGoal = xp => xpForLevel(Math.floor(levelForXp(xp) / 10) * 10 + 10);
 
@@ -90,7 +102,7 @@ const Calc = (() => {
     return parts.filter(([n]) => n);
   }
 
-  return { MAX_LEVEL, XP, clamp, xpForLevel, levelForXp, nextGoal, fitLevels, multiplier, actions, modeGroups, bonusApplies, materialsFor, gatherRate, petResult, duration };
+  return { MAX_LEVEL, XP, clamp, xpForLevel, levelForXp, levelPercent, xpForPercent, nextGoal, fitLevels, multiplier, actions, modeGroups, bonusApplies, materialsFor, gatherRate, petResult, duration };
 })();
 
 if (typeof module !== 'undefined') module.exports = Calc;

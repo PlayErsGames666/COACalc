@@ -104,3 +104,20 @@ test('выбор предмета: минимальный уровень и сл
   assert.equal(Calc.nextGoal(lvl(119)), lvl(120));
   assert.equal(Calc.nextGoal(lvl(120)), lvl(120));
 });
+
+test('процент внутри уровня', () => {
+  assert.equal(Calc.levelPercent(lvl(60)), 0);
+  assert.equal(Calc.xpForPercent(60, 0), lvl(60));
+  assert.equal(Calc.xpForPercent(60, 50), lvl(60) + Math.round((lvl(61) - lvl(60)) / 2));
+  // введённый процент показывается тем же, пока опыта на уровень хватает для сотых
+  for (const level of [40, 60, 99, 119]) for (const pct of [0.1, 12.34, 45.3, 99.9, 99.99]) {
+    const xp = Calc.xpForPercent(level, pct);
+    assert.equal(Calc.levelForXp(xp), level);
+    assert.equal(Calc.levelPercent(xp), pct);
+  }
+  // процент никогда не переводит на следующий уровень
+  for (let level = 1; level < 120; level++) assert.equal(Calc.levelForXp(Calc.xpForPercent(level, 100)), level);
+  for (let level = 2; level <= 120; level++) assert.ok(Calc.levelPercent(lvl(level) - 1) < 100);
+  assert.equal(Calc.levelPercent(lvl(120)), 0);
+  assert.equal(Calc.xpForPercent(120, 50), lvl(120));
+});

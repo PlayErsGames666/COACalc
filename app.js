@@ -50,7 +50,7 @@
     document.documentElement.dir = T.rtl ? 'rtl' : 'ltr';
     document.title = `${t('title')} — Curse of Aros`;
     for (const n of document.querySelectorAll('[data-t]')) n.textContent = t(n.dataset.t);
-    for (const n of document.querySelectorAll('[data-aria]')) n.setAttribute('aria-label', n.dataset.aria.split(' ').map(k => t(k)).join(': '));
+    for (const n of document.querySelectorAll('[data-aria]')) n.setAttribute('aria-label', n.dataset.aria.split(' ').map(k => k === '%' ? k : t(k)).join(': '));
     $('lang').value = T.code;
   }
   const xpText = (n, digits = 0) => T.ltr(`${fmt(n, digits)} XP`);
@@ -90,6 +90,10 @@
   function syncFields() {
     const s = saved();
     show($('cur-level'), String(Calc.levelForXp(s.cur)));
+    const pct = Calc.levelPercent(s.cur);
+    show($('cur-pct'), fmt(pct, 2));
+    $('cur-pct').disabled = Calc.levelForXp(s.cur) === DATA.maxLevel;
+    $('xp-fill').style.width = `${pct}%`;
     show($('cur-xp'), fmt(s.cur));
     show($('target-level'), String(Calc.levelForXp(s.target)));
     show($('target-xp'), fmt(s.target));
@@ -117,8 +121,10 @@
   }
 
   function buildSkills() {
-    $('skills').replaceChildren(...DATA.skills.map(s => {
-      const b = el('button', { type: 'button' }, t(`skills.${s.id}`), el('small'));
+    $('skills').replaceChildren(...DATA.skills.map((s, n) => {
+      const icon = el('i');
+      icon.style.setProperty('--n', n);
+      const b = el('button', { type: 'button' }, icon, t(`skills.${s.id}`), el('small'));
       b.dataset.id = s.id;
       b.addEventListener('click', () => { state.skill = s.id; rebuild(); });
       return b;
@@ -315,6 +321,8 @@
   }
 
   bindNumber('cur-level', 1, DATA.maxLevel, n => setCurrent(Calc.xpForLevel(n)), { clear: clearCurrent });
+  const setPercent = pct => setCurrent(Calc.xpForPercent(Calc.levelForXp(saved().cur), pct));
+  bindNumber('cur-pct', 0, 99.99, setPercent, { integer: false, clear: () => setPercent(0) });
   bindNumber('cur-xp', 0, MAX_XP, setCurrent, { clear: clearCurrent });
   bindNumber('target-level', 1, DATA.maxLevel, n => setTarget(Calc.xpForLevel(n)), { clear: clearTarget });
   bindNumber('target-xp', 0, MAX_XP, setTarget, { clear: clearTarget });
